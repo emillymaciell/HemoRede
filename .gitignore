@@ -1,0 +1,9 @@
+.env
+bin/
+obj/
+.venv/
+__pycache__/
+*.user
+*.log
+
+appsettings.MapTiler.local.json

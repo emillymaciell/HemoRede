@@ -1,0 +1,1 @@
+ALTER TABLE config ADD COLUMN sequencia_pedidos BIGINT NOT NULL DEFAULT 0;
