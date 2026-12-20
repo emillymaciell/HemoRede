@@ -7,6 +7,40 @@ from demo_logins import email_demo
 from urllib.parse import parse_qs, urlsplit
 
 
+def cadastro_angular(browser, base):
+    page = browser.new_page(viewport={"width": 390, "height": 900})
+    page.set_default_timeout(7000)
+    try:
+        page.goto(base + "#cadastro")
+        page.locator("app-acesso form").wait_for()
+        dados = {"nome": "Ana Lima", "cpf": "00000000002",
+                 "nascimento": "1995-04-10", "email": "ana-angular@demo.test",
+                 "senha": "Teste-angular-2026!"}
+        for campo, valor in dados.items():
+            page.locator(f"[name={campo}]").fill(valor)
+        page.locator("[name=tipo]").select_option("O-")
+        page.locator("[name=sexo]").select_option("M")
+        page.get_by_role("button", name="Conferir e criar conta").click()
+        page.get_by_role("heading", name="Cadastro ainda não confirmado").wait_for()
+        page.get_by_role("button", name="Revisar dados").click()
+        page.locator("[name=sexo]").select_option("F")
+        page.get_by_role("button", name="Conferir e criar conta").click()
+        page.get_by_role("heading", name="Cadastro confirmado", exact=True).wait_for()
+        page.get_by_role("button", name="Acessar meu perfil").click()
+        page.get_by_role("heading", name="Olá, Ana.", exact=True).wait_for()
+        page.locator("app-perfil [name=favoritaLocal]").select_option(index=1)
+        page.get_by_role("button", name="Salvar preferência").click()
+        page.get_by_text("Preferência salva.", exact=True).wait_for()
+        favorita = page.locator("[name=favoritaLocal]").input_value()
+        assert favorita != "0"
+        page.reload()
+        page.get_by_role("heading", name="Olá, Ana.", exact=True).wait_for()
+        assert page.locator("[name=favoritaLocal]").input_value() == favorita
+        print("Angular: cadastro rejeita divergência, confirma doação anterior e salva unidade favorita OK")
+    finally:
+        page.close()
+
+
 def exercise(port, password, ref):
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM") or None)
@@ -53,7 +87,7 @@ def exercise(port, password, ref):
             click(page, "Área do hospital" if hospital else "Painel do hemocentro")
             page.fill("[name=email]", email_demo(name))
             page.fill("[name=senha]", password)
-            page.locator("main button").click()
+            page.locator("main").get_by_role("button", name="Entrar", exact=True).click()
             check(page, "Pedidos hospitalares" if hospital else "Estoque de concentrado")
             return page
 
@@ -133,6 +167,8 @@ def exercise(port, password, ref):
         else:
             assert not estilos, "Sem chave, não deve chamar o serviço de mapas"
         visitante.close()
+        if os.getenv("HEMOREDE_WEBROOT") and os.getenv("TEST_BROWSER") == "1":
+            cadastro_angular(browser, base)
         print("Diretório público, seis unidades, seleção, CEP e rotas OK; "
               + ("MapLibre com estilo de teste e falha de rede OK" if tem_chave else "alternativa sem chave OK"))
 
@@ -224,7 +260,7 @@ def exercise(port, password, ref):
             assert saldos() == [str(total - 1), str(total - 1), "0"]
             assert not page.get_by_role("button", name="Confirmar uso").count()
             page.locator("main tr").filter(has_text="HR-1042").get_by_text("Histórico", exact=True).click()
-            check(page, "Histórico da bolsa HR-1042")
+            page.get_by_role("heading", name="Histórico da bolsa HR-1042", exact=True).wait_for()
             assert page.locator('td[data-label="Evento"]').all_text_contents() == [
                 "Estoque inicial", "Reservada", "Em trânsito", "Crédito", "Separada para uso", "Usada"
             ]
@@ -317,7 +353,7 @@ def exercise(port, password, ref):
         a.goto(base + "#login")
         a.fill("[name=email]", "rafael@demo.test")
         a.fill("[name=senha]", password)
-        a.locator("main button").click()
+        a.locator("main").get_by_role("button", name="Entrar", exact=True).click()
         check(a, "Convite para doar sangue")
         click(a, "Pretendo ir")
         check(a, "Resposta registrada")

@@ -694,7 +694,10 @@ def em_banco_novo(teste):
         ASPNETCORE_URLS=f"http://127.0.0.1:{http}",
         Logging__LogLevel__Default="Warning",
     )
-    proc = subprocess.Popen(["dotnet", "bin/Debug/net10.0/HemoRede.dll"], env=env)
+    comando = ["dotnet", "bin/Debug/net10.0/HemoRede.dll"]
+    if webroot := os.getenv("HEMOREDE_WEBROOT"):
+        comando += ["--webroot", os.path.abspath(webroot)]
+    proc = subprocess.Popen(comando, env=env)
     try:
         for _ in range(150):
             if proc.poll() is not None:

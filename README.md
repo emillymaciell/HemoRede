@@ -2,7 +2,7 @@
 
 MVP acadêmico com ASP.NET Core 10, C#, Dapper e MySQL 8.4. As áreas internas usam identidades e operações fictícias. A aplicação não realiza triagem, não envia mensagens externas e não tem vínculo oficial com a Hemoba.
 
-A interface usa HTML, CSS e JavaScript nativos para aproveitar a validação dos formulários e a navegação do navegador. Servir os arquivos pela própria API simplifica a instalação e mantém a sessão na mesma origem, sem uma segunda cadeia de compilação.
+O frontend em Angular e TypeScript fica em [frontend/](frontend/README.md). A API ASP.NET Core e o MySQL não mudam. O build Angular pode ser servido pela própria API, mantendo as sessões na mesma origem. A interface anterior continua disponível para comparação nesta branch.
 
 ## Iniciar
 
