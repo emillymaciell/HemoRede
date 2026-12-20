@@ -1,0 +1,4 @@
+app-hemorede, app-marca, app-inicio, app-acesso, app-pagina, .layout-interoperavel { display: contents; }
+.layout-interoperavel[hidden] { display: none !important; }
+router-outlet { display: none; }app-perfil { display: contents; }
+app-novo-pedido { display: contents; }

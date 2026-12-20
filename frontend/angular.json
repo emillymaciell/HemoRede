@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "projects": {
+    "hemorede": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "tsConfig": "tsconfig.app.json",
+            "outputPath": "dist",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": ".recursos",
+                "output": "/",
+                "ignore": [
+                  "app.js",
+                  "index.html",
+                  "mapa-doacao.js"
+                ]
+              }
+            ],
+            "styles": [
+              "src/estilos.css"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all",
+              "optimization": { "scripts": true, "styles": { "minify": true, "inlineCritical": false }, "fonts": false }
+            },
+            "development": {
+              "optimization": false,
+              "sourceMap": true,
+              "extractLicenses": false
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "hemorede:build:development",
+            "proxyConfig": "proxy.conf.json"
+          },
+          "defaultConfiguration": "development",
+          "configurations": {
+            "development": {
+              "buildTarget": "hemorede:build:development"
+            }
+          }
+        }
+      }
+    }
+  }
+}

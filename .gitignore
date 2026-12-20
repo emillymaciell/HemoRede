@@ -7,3 +7,9 @@ __pycache__/
 *.log
 
 appsettings.MapTiler.local.json
+
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/out-tsc/
+frontend/.recursos/
