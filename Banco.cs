@@ -127,7 +127,7 @@ partial class Rede(string conexao) : IDisposable
         Exigir(c != null && Senhas.VerifyHashedPassword("", (string)c!.senha, Texto(a.Senha, 150)) != PasswordVerificationResult.Failed, "E-mail ou senha inválidos.", 401);
         var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         Exec("DELETE FROM sessoes WHERE fim<=@Agora; INSERT INTO sessoes VALUES(@hash,@id,@fim)", new { Agora, hash = Hash(token), id = (int)c!.id, fim = Agora.AddHours(8) });
-        h.Response.Cookies.Append("hr", token, new() { HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = h.Request.IsHttps, Path = "/" });
+        h.Response.Cookies.Append("hr", token, new() { HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = h.Request.IsHttps || !string.IsNullOrEmpty(h.RequestServices.GetRequiredService<IConfiguration>()["DeployDemo:AccessPassword"]), Path = "/" });
         return new { ok = true };
     }
     public object Sair(HttpContext h)

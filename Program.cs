@@ -6,6 +6,9 @@ builder.Services.AddScoped(_ => new Rede(cs));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 var app = builder.Build();
+if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RAILWAY_ENVIRONMENT_ID")) &&
+    string.IsNullOrEmpty(builder.Configuration["DeployDemo:AccessPassword"]))
+    throw new InvalidOperationException("Configure DeployDemo__AccessPassword antes de hospedar esta demonstração.");
 if (ampliarDemo)
 {
     var destino = new MySqlConnectionStringBuilder(cs);
@@ -18,8 +21,31 @@ if (ampliarDemo)
     return;
 }
 using (var rede = new Rede(cs)) rede.Migrar(builder.Configuration["DemoPassword"]);
-app.UseSwagger();
-app.UseSwaggerUI();
+if (builder.Configuration["DeployDemo:AccessPassword"] is { Length: > 0 } senhaDemo)
+{
+    if (senhaDemo.Length < 16 || senhaDemo.Trim() != senhaDemo)
+        throw new InvalidOperationException("Defina uma senha de acesso à demonstração com pelo menos 16 caracteres.");
+    var autorizado = System.Text.Encoding.UTF8.GetBytes("Basic " + Convert.ToBase64String(
+        System.Text.Encoding.UTF8.GetBytes("demo:" + senhaDemo)));
+    app.Use(async (h, next) =>
+    {
+        if (h.Request.Path == "/health" || System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+            System.Text.Encoding.UTF8.GetBytes(h.Request.Headers.Authorization.ToString()), autorizado))
+        {
+            await next();
+            return;
+        }
+        h.Response.Headers.CacheControl = "no-store";
+        h.Response.Headers.WWWAuthenticate = "Basic realm=\"Demonstracao HemoRede\", charset=\"UTF-8\"";
+        h.Response.StatusCode = StatusCodes.Status401Unauthorized;
+    });
+}
+else
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+app.MapGet("/health", () => Results.NoContent());
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.Use(async (h, next) =>
