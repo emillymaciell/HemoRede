@@ -1,5 +1,7 @@
 # HemoRede
 
+[Acessar a aplicação online](https://hemorede-production.up.railway.app/#/)
+
 ## 1. Descrição do projeto
 
 O HemoRede é um MVP acadêmico para apoiar a gestão de concentrados de hemácias. Hospitais registram pedidos e conferem o que receberam. Hemocentros avaliam se podem remanejar bolsas dentro do prazo sem deixar a origem abaixo do mínimo, acompanham a validade do estoque e convocam doadores.
