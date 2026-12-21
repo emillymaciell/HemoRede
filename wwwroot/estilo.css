@@ -1095,13 +1095,11 @@ fieldset.atendimento-datas[hidden] { display: none; }
   fieldset.atendimento-datas > label { flex: 1 1 8rem; min-width: 0; }
 }
 
-/* Mantém os estados da tabela de pedidos legíveis, sem quebrar palavras. */
-.tabela-pedidos td[data-label='Estado'] { overflow-wrap: normal; word-break: normal; }
+/* Os rótulos curtos não devem quebrar mesmo quando a coluna Ação não tem botões. */
+.tabela-pedidos th { white-space: nowrap; }
+.tabela-pedidos td[data-label='Estado'],
+.tabela-pedidos td[data-label='Ação'] :is(.botao, button) { overflow-wrap: normal; word-break: normal; }
 @media (min-width: 761px) {
-  .tabela-pedidos th:nth-child(5),
-  .tabela-pedidos td[data-label='Estado'] {
-    width: 8rem;
-    min-width: 8rem;
-  }
-  .tabela-pedidos th:nth-child(5) { white-space: nowrap; }
+  .tabela-pedidos th:nth-child(5) { min-width: 6rem; }
+  .tabela-pedidos th:nth-child(6) { min-width: 5rem; }
 }

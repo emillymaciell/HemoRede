@@ -147,6 +147,7 @@ function pedidos() {
     const minhas = p.destino === eu.unidade;
     const podeRevisar = hemocentro && !minhas && !p.fechado && p.saldo;
     const conferir = minhas ? painel.remessas.filter((r) => r.pedido === p.id && r.estado === 'Em trânsito') : [];
+    if (!podeRevisar && !minhas) return '<span aria-label="Nenhuma ação disponível">—</span>';
     return '<div class="linha">' +
       (podeRevisar ? link('revisao/' + p.id, 'Revisar remanejamento', '') : '') +
       (minhas && !hemocentro ? link('acompanhar/' + p.id, 'Acompanhar pedido', conferir.length ? 'sec' : '') : '') +
@@ -755,7 +756,12 @@ async function dashboard() {
       e(rotuloUnidade(eu.nome)) + ' · Atualizado em ' + data(painel.agora),
       hemocentro ? 'Hemocentro / Estoque' : 'Hospital / Estoque',
     ) +
-    `<div class="caixa info entre"><div><b>Pedidos hospitalares</b><small>A unidade solicitante pode abrir e acompanhar pedidos de hemocomponentes.</small></div>${link('pedidos', 'Abrir e acompanhar pedidos', '')}</div>
+    (hemocentro
+      ? `<div class="caixa info entre"><div><b>Pedidos recebidos</b><small>Avalie os pedidos encaminhados pelos hospitais e acompanhe as remessas da sua unidade.</small></div>${link('pedidos', 'Ver pedidos recebidos', '')}</div>`
+      : podeAbrirPedido()
+        ? `<div class="caixa info entre"><div><b>Pedidos hospitalares</b><small>Abra e acompanhe os pedidos de hemocomponentes da sua unidade.</small></div>${link('pedidos', 'Abrir e acompanhar pedidos', '')}</div>`
+        : '') +
+ `
  <section><h2>Pendências da unidade</h2><p>${hemocentro ? 'O sistema identifica riscos no estoque e cruza pedidos abertos com bolsas disponíveis e validades.' : 'Consulte os alertas do estoque deste hospital.'}</p>` +
     pendencias
       .map((p) =>
