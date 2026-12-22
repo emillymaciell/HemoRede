@@ -269,8 +269,42 @@ function resolverDivergencia(r, item, creditar) {
   document.querySelector('#voltar-divergencia').onclick = () => render();
   window.scrollTo(0, 0);
 }
-function justificar(path, voltar, extra = {}) {
-  const justificativa = prompt('Informe a justificativa da operação');
+async function justificar(path, voltar, extra = {}) {
+  const modal = document.createElement('dialog');
+  modal.className = 'modal-justificativa';
+  modal.setAttribute('aria-labelledby', 'titulo-justificativa');
+  modal.innerHTML = `<h2 id="titulo-justificativa">Justificativa da operação</h2>
+    <p>Informe o motivo para registrar esta operação.</p>
+    <form method="dialog">
+      <label for="texto-justificativa">Justificativa</label>
+      <textarea id="texto-justificativa" name="justificativa" rows="4" required autofocus placeholder="Digite a justificativa"></textarea>
+      <div class="acoes-justificativa">
+        <button type="button" class="sec">Cancelar</button>
+        <button type="submit">Confirmar</button>
+      </div>
+    </form>`;
+  const formulario = modal.querySelector('form');
+  const campo = modal.querySelector('textarea');
+  formulario.querySelector('button[type="button"]').onclick = () => modal.close('cancelar');
+  campo.addEventListener('input', () => campo.setCustomValidity(''));
+  formulario.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    if (!campo.value.trim()) {
+      campo.setCustomValidity('Informe a justificativa.');
+      campo.reportValidity();
+      return;
+    }
+    modal.close('confirmar');
+  });
+  document.body.append(modal);
+  const justificativa = await new Promise((resolve) => {
+    modal.addEventListener('close', () => {
+      const valor = modal.returnValue === 'confirmar' ? campo.value.trim() : null;
+      modal.remove();
+      resolve(valor);
+    }, { once: true });
+    modal.showModal();
+  });
   if (justificativa !== null) return salvar(path, { ...extra, justificativa }, voltar);
 }
 async function revisao() {

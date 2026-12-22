@@ -1103,3 +1103,15 @@ fieldset.atendimento-datas[hidden] { display: none; }
   .tabela-pedidos th:nth-child(5) { min-width: 6rem; }
   .tabela-pedidos th:nth-child(6) { min-width: 5rem; }
 }
+
+.modal-justificativa {
+  box-sizing: border-box;
+  width: min(92vw, 480px);
+  max-width: none;
+  padding: clamp(18px, 4vw, 28px);
+  box-shadow: 0 12px 40px #142f4926;
+}
+.modal-justificativa h2 { margin-top: 0; }
+.modal-justificativa textarea { resize: vertical; min-height: 110px; }
+.acoes-justificativa { display: flex; gap: 10px; margin-top: 18px; justify-content: flex-end; }
+.modal-justificativa .acoes-justificativa button { width: auto; margin: 0; flex: 1; }
